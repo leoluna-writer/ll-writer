@@ -26,7 +26,8 @@
 
 1. **Clona o copia el proyecto** a tu carpeta deseada:
    ```bash
-   cd /home/vic/PROGRAMAS/LL\ WRITER/
+   git clone https://github.com/leoluna-writer/ll-writer.git
+   cd ll-writer
    ```
 
 2. **Crea un entorno virtual** (recomendado):
