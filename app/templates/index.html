@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LL Writer | Editor Literario</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui.css') }}?v=19">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tiptap-editor.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/portada-centered-styles.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fabric@5.3.0/dist/fabric.min.js"></script>
+    <script src="https://unpkg.com/cropperjs@1.6.1/dist/cropper.min.js"></script>
+</head>
+<body>
+    <!-- ==================== BARRA SUPERIOR ==================== -->
+    <header class="top-bar">
+        <div class="top-bar-left">
+            <img src="{{ url_for('static', filename='logo.svg') }}" alt="LL Writer" class="app-logo-img">
+        </div>
+        <div class="top-bar-center">
+            <button class="toolbar-btn" id="btn-toggle-sidebar" title="Mostrar/Ocultar panel izquierdo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="9" y1="3" x2="9" y2="21"></line>
+                </svg>
+            </button>
+            <button class="toolbar-btn" id="btn-toggle-both-sidebars" title="Mostrar/Ocultar ambos paneles">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="9" y1="3" x2="9" y2="21"></line>
+                    <line x1="15" y1="3" x2="15" y2="21"></line>
+                </svg>
+            </button>
+            <button class="toolbar-btn" id="btn-toggle-right-sidebar" title="Mostrar/Ocultar panel derecho">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="15" y1="3" x2="15" y2="21"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="top-bar-right">
+            <select class="toolbar-select" id="modo-editor" title="Modo del editor">
+                <option value="edicion" selected>Edición</option>
+                <option value="visualizacion">Visualización</option>
+            </select>
+            <button class="toolbar-btn" id="btn-vista-pagina" title="Vista de página">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+            </button>
+            <button class="toolbar-btn" id="btn-configuracion" title="Configuración">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENEDOR PRINCIPAL ==================== -->
+    <div class="app-container">
+        <!-- ==================== PANEL LATERAL ==================== -->
+        <aside class="sidebar">
+            <!-- Tabs -->
+            <div class="sidebar-tabs">
+                <button class="sidebar-tab active" data-tab="biblioteca">Biblioteca</button>
+                <button class="sidebar-tab" data-tab="versiones">Versiones</button>
+            </div>
+
+            <!-- Contenido: Biblioteca (Árbol) -->
+            <div class="sidebar-content" data-tab="biblioteca">
+                <div class="sidebar-header">
+                    <span class="sidebar-title">Biblioteca</span>
+                    <div class="library-actions">
+                        <button id="btn-nuevo-capitulo" class="sidebar-btn" title="Nuevo capítulo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 5v14M5 12h14"></path>
+                            </svg>
+                        </button>
+                        <button id="btn-nueva-carpeta" class="sidebar-btn" title="Nueva carpeta">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                                <path d="M12 11v6M9 14h6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="proyecto-line" title="Carpeta en disco donde están capítulos, notas, versiones, libro-base.css, etc.">
+                    <div class="proyecto-line-text">
+                        <span class="proyecto-line-label">Proyecto</span>
+                        <span class="proyecto-line-name" id="proyecto-nombre-corto">…</span>
+                    </div>
+                </div>
+                <ul id="arbol-capitulos" class="tree-container"></ul>
+                
+                <!-- Barra de acciones en lote -->
+                <div id="barra-acciones-lote" class="acciones-lote-barra" style="display: none;">
+                    <div class="acciones-lote-info">
+                        <span class="acciones-lote-count">0 seleccionado(s)</span>
+                    </div>
+                    <div class="acciones-lote-botones">
+                        <button class="acciones-lote-btn acciones-lote-eliminar" onclick="eliminarSeleccionados()">
+                            🗑️ Eliminar
+                        </button>
+                        <button class="acciones-lote-btn acciones-lote-mover" onclick="moverSeleccionados()">
+                            📁 Mover
+                        </button>
+                        <button class="acciones-lote-btn acciones-lote-duplicar" onclick="duplicarSeleccionados()">
+                            📋 Duplicar
+                        </button>
+                        <button class="acciones-lote-btn acciones-lote-renombrar" onclick="renombrarSeleccionados()">
+                            ✏️ Renombrar
+                        </button>
+                        <button class="acciones-lote-btn acciones-lote-limpiar" onclick="limpiarSeleccion()">
+                            ❌ Limpiar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            
+            <!-- Contenido: Versiones -->
+            <div class="sidebar-content hidden" data-tab="versiones">
+                <div class="sidebar-header">
+                    <span class="sidebar-title">Backups del Proyecto</span>
+                    <div class="sidebar-actions">
+                        <button class="sidebar-btn" id="btn-crear-backup" title="Crear backup completo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                                <polyline points="7 3 7 8 15 8"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div id="backups-lista" style="padding: 8px;">
+                    <div class="empty-state">
+                        <p>Sin backups creados</p>
+                    </div>
+                </div>
+            </div>
+
+                    </aside>
+
+        <!-- ==================== ÁREA DE TRABAJO ==================== -->
+        <main class="workspace">
+            <!-- Editor -->
+            <div class="editor-container">
+                <div class="editor-wrapper">
+                    <div id="editor-toolbar" class="editor-toolbar">
+                        <!-- Estilos de texto -->
+                        <select id="style-select" class="toolbar-select" title="Estilo">
+                            <option value="p">Párrafo</option>
+                            <option value="h1">H1 - Título Principal</option>
+                            <option value="h2">H2 - Título Secundario</option>
+                            <option value="h3">H3 - Título Capítulo</option>
+                            <option value="p1">P1 - Normal</option>
+                            <option value="p2">P2 - Inicial</option>
+                            <option value="p3">P3 - Magia</option>
+                            <option value="p4">P4 - Carta</option>
+                            <option value="blockquote">Cita</option>
+                            <option value="caption">Caption</option>
+                        </select>
+
+                        <div class="toolbar-separator"></div>
+
+                        <!-- Fuente -->
+                        <select id="font-family-select" class="toolbar-select" title="Fuente">
+                            <option value="Baskervville">Baskervville</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="Arial">Arial</option>
+                        </select>
+
+                        <div class="toolbar-separator"></div>
+
+                        <!-- Formato de texto -->
+                        <button class="toolbar-btn" data-command="bold" title="Negrita (Ctrl+B)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"></path>
+                                <path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"></path>
+                            </svg>
+                        </button>
+                        <button class="toolbar-btn" data-command="italic" title="Cursiva (Ctrl+I)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <line x1="19" y1="4" x2="10" y2="4"></line>
+                                <line x1="14" y1="20" x2="5" y2="20"></line>
+                                <line x1="15" y1="4" x2="9" y2="20"></line>
+                            </svg>
+                        </button>
+                        <button class="toolbar-btn" data-command="underline" title="Subrayado (Ctrl+U)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"></path>
+                                <line x1="4" y1="21" x2="20" y2="21"></line>
+                            </svg>
+                        </button>
+                        
+                        <div class="toolbar-separator"></div>
+                        
+                        <!-- Limpiar formato -->
+                        <button class="toolbar-btn" data-command="clear-format" title="Limpiar formato">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <path d="M3 6h18"></path>
+                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                <path d="M10 11v6"></path>
+                                <path d="M14 11v6"></path>
+                            </svg>
+                        </button>
+                        
+                        <div class="toolbar-separator"></div>
+                        
+                        <!-- Alineación -->
+                        <button class="toolbar-btn" data-command="align-left" title="Alinear izquierda">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <line x1="21" y1="6" x2="3" y2="6"></line>
+                                <line x1="15" y1="12" x2="3" y2="12"></line>
+                                <line x1="17" y1="18" x2="3" y2="18"></line>
+                            </svg>
+                        </button>
+                        <button class="toolbar-btn" data-command="align-center" title="Centrar">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <line x1="21" y1="6" x2="3" y2="6"></line>
+                                <line x1="17" y1="12" x2="7" y2="12"></line>
+                                <line x1="21" y1="18" x2="3" y2="18"></line>
+                            </svg>
+                        </button>
+                        <button class="toolbar-btn" data-command="align-right" title="Alinear derecha">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <line x1="21" y1="6" x2="9" y2="6"></line>
+                                <line x1="21" y1="12" x2="5" y2="12"></line>
+                                <line x1="21" y1="18" x2="7" y2="18"></line>
+                            </svg>
+                        </button>
+                        <button class="toolbar-btn" data-command="align-justify" title="Justificar">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <line x1="21" y1="6" x2="3" y2="6"></line>
+                                <line x1="21" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="18" x2="3" y2="18"></line>
+                            </svg>
+                        </button>
+                        <div class="toolbar-separator"></div>
+                        
+                        <!-- Sangría -->
+                        <button class="toolbar-btn" data-command="indent" title="Agregar sangría">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <polyline points="13 8 20 8 20 16 13 16"></polyline>
+                                <line x1="8" y1="12" x2="20" y2="12"></line>
+                            </svg>
+                        </button>
+                        <button class="toolbar-btn" data-command="outdent" title="Quitar sangría">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <polyline points="11 8 4 8 4 16 11 16"></polyline>
+                                <line x1="16" y1="12" x2="4" y2="12"></line>
+                            </svg>
+                        </button>
+                        
+                        <div class="toolbar-separator"></div>
+                        
+                        <!-- Deshacer/Rehacer -->
+                        <button class="toolbar-btn" data-command="undo" title="Deshacer (Ctrl+Z)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <path d="M3 7v6h6"></path>
+                                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+                            </svg>
+                        </button>
+                        <button class="toolbar-btn" data-command="redo" title="Rehacer (Ctrl+Y)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <path d="M21 7v6h-6"></path>
+                                <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"></path>
+                            </svg>
+                        </button>
+                        
+                        <div class="toolbar-separator"></div>
+                        
+                        <!-- Búsqueda y reemplazo -->
+                        <button class="toolbar-btn" id="btn-search" title="Buscar y reemplazar (Ctrl+F)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </button>
+
+                        <div class="toolbar-separator"></div>
+                        
+                        <!-- Page Break y Divider -->
+                        <button class="toolbar-btn" data-command="page-break" title="Salto de página">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="2" y1="12" x2="22" y2="12"></line>
+                                <line x1="2" y1="16" x2="22" y2="16"></line>
+                            </svg>
+                        </button>
+                        <button class="toolbar-btn" data-command="divider" title="Divisor (*** centrado)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <circle cx="12" cy="12" r="1"></circle>
+                                <circle cx="9" cy="12" r="1"></circle>
+                                <circle cx="15" cy="12" r="1"></circle>
+                            </svg>
+                        </button>
+                        
+                        <div class="toolbar-separator"></div>
+                        
+                        <!-- Verificación de gramática -->
+                        <button class="toolbar-btn" id="btn-grammar-check" data-command="grammar-check" title="Verificar gramática">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                                <path d="M8 7h8"></path>
+                                <path d="M8 11h6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="editor" spellcheck="false"></div>
+                    <div id="editor-content" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- Barra de estado -->
+            <div class="status-bar">
+                <div class="status-left">
+                    <span id="status-guardado" class="status-item status-saved">Listo</span>
+                    <span id="word-count-status" class="status-item" style="margin-left: 16px;">
+                        <span id="current-chapter-words">0 palabras en este capítulo</span>
+                        <span class="word-count-separator">|</span>
+                        <span id="total-chapters-words">0 palabras en total</span>
+                    </span>
+                </div>
+                <div class="status-right">
+                    <span class="status-item">LL Writer v1.0</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== PANEL DERECHO ==================== -->
+        <aside class="right-sidebar" id="right-sidebar">
+            <!-- Tabs -->
+            <div class="right-sidebar-tabs">
+                <button class="right-sidebar-tab active" data-tab="notas" title="Notas">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        <line x1="12" y1="6" x2="12" y2="10"></line>
+                        <line x1="8" y1="6" x2="16" y2="6"></line>
+                    </svg>
+                </button>
+                <button class="right-sidebar-tab" data-tab="comentarios" title="Comentarios">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                    </svg>
+                </button>
+                <button class="right-sidebar-tab" data-tab="busqueda" title="Búsqueda">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </button>
+                <button class="right-sidebar-tab" data-tab="estilos" title="Estilos">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                        <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                        <path d="M2 2l7.586 7.586"></path>
+                        <circle cx="11" cy="11" r="2"></circle>
+                    </svg>
+                </button>
+                <button class="right-sidebar-tab" data-tab="exportar" title="Exportar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Contenido: Notas -->
+            <div class="right-sidebar-content" data-tab="notas">
+                <div class="right-sidebar-header">
+                    <span class="right-sidebar-title">Notas</span>
+                    <div class="right-sidebar-actions">
+                        <button class="right-sidebar-btn" id="btn-nueva-nota" title="Nueva nota">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Colapsable de filtros y búsqueda -->
+                <div class="collapsible-section" style="margin: 8px;">
+                    <button class="collapsible-header" onclick="toggleCollapsible(this)">
+                        <span>Filtrar y buscar</span>
+                        <svg class="collapsible-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                    <div class="collapsible-content">
+                        <input type="text" id="buscar-notas" class="form-input" placeholder="Buscar notas..." style="width: 100%; margin-bottom: 8px;">
+                        <div id="notas-filtros">
+                            <!-- Los botones de filtro se cargarán dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="notas-lista" style="padding: 8px;"></div>
+            </div>
+
+            <!-- Contenido: Comentarios -->
+            <div class="right-sidebar-content hidden" data-tab="comentarios">
+                <div class="right-sidebar-header">
+                    <span class="right-sidebar-title">Comentarios</span>
+                </div>
+                <div id="comments-lista" style="padding: 8px; overflow-y: auto; flex: 1;">
+                    <div class="empty-state">
+                        <p>Sin comentarios</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenido: Búsqueda -->
+            <div class="right-sidebar-content hidden" data-tab="busqueda">
+                <div class="right-sidebar-header">
+                    <span class="right-sidebar-title">Búsqueda</span>
+                </div>
+                <div style="padding: 12px; display: flex; flex-direction: column; height: 100%; gap: 12px;">
+                    <!-- Campo de búsqueda -->
+                    <div class="search-input-container">
+                        <input type="text" id="panel-search-input" class="form-input" placeholder="Buscar en el documento..." style="width: 100%;">
+                        <div class="search-input-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Opciones de búsqueda -->
+                    <div class="search-options-panel">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="panel-search-case">
+                            <span>Mayúsculas</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="panel-search-whole">
+                            <span>Palabra completa</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="panel-search-regex">
+                            <span>Regex</span>
+                        </label>
+                    </div>
+
+                    <!-- Resultados -->
+                    <div class="search-results-panel">
+                        <div class="search-results-header">
+                            <span id="panel-search-count">0 resultados</span>
+                            <div class="search-navigation">
+                                <button class="btn-nav" id="panel-search-prev" disabled title="Anterior">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
+                                        <polyline points="15 18 9 12 15 6"></polyline>
+                                    </svg>
+                                </button>
+                                <button class="btn-nav" id="panel-search-next" disabled title="Siguiente">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="search-results-list" id="panel-search-results">
+                            <div class="empty-state">
+                                <p>Comienza a escribir para buscar</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenido: Estilos -->
+            <div class="right-sidebar-content hidden" data-tab="estilos">
+                <div class="right-sidebar-header">
+                    <span class="right-sidebar-title">Presets de Estilos CSS</span>
+                </div>
+                <div style="padding: 8px; display: flex; flex-direction: column; height: 100%;">
+                    <!-- Selector de Preset -->
+                    <div style="margin-bottom: 12px;">
+                        <label class="form-label">Preset Activo</label>
+                        <select id="preset-selector-panel" class="form-select">
+                            <option value="">Cargando presets...</option>
+                        </select>
+                        <div style="display: flex; gap: 8px; margin-top: 8px;">
+                            <button class="btn btn-secondary" onclick="crearNuevoPreset()" style="flex: 1; font-size: 12px;">+ Nuevo Preset</button>
+                            <button class="btn btn-secondary" onclick="activarPresetSeleccionado()" style="flex: 1; font-size: 12px;">Activar</button>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Estilos del Preset -->
+                    <div style="flex: 1; display: flex; flex-direction: column; min-height: 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label class="form-label" style="margin: 0;">Estilos del Preset</label>
+                            <button class="btn btn-sm btn-primary" onclick="crearNuevoEstilo()" title="Crear nuevo estilo">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                Nuevo
+                            </button>
+                        </div>
+                        <div id="estilos-preset-lista" style="flex: 1; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 12px;">
+                            <!-- Estilos se cargarán dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Editor de Estilos -->
+                    <div id="estilo-editor-container" style="display: none;">
+                        <div style="display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color);">
+                            <button class="btn btn-sm" id="btn-editor-visual" onclick="mostrarEditorVisual()" style="flex: 1; border-radius: 4px 4px 0 0;">Visual</button>
+                            <button class="btn btn-sm" id="btn-editor-codigo" onclick="mostrarEditorCodigo()" style="flex: 1; border-radius: 4px 4px 0 0;">Código</button>
+                        </div>
+
+                        <!-- Editor Visual -->
+                        <div id="editor-visual" style="display: block;">
+                            <label class="form-label">Estilo: <span id="visual-editor-filename" style="font-family: monospace; font-size: 11px;"></span></label>
+                            
+                            <!-- Fuente -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                                <div>
+                                    <label class="form-label">Tamaño (em)</label>
+                                    <input type="number" id="visual-font-size" class="form-input" min="0.5" max="6" step="0.0625">
+                                </div>
+                                <div>
+                                    <label class="form-label">Peso</label>
+                                    <select id="visual-font-weight" class="form-select">
+                                        <option value="300">Light (300)</option>
+                                        <option value="400">Normal (400)</option>
+                                        <option value="500">Medium (500)</option>
+                                        <option value="600">Semi Bold (600)</option>
+                                        <option value="700">Bold (700)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                                <div>
+                                    <label class="form-label">Estilo</label>
+                                    <select id="visual-font-style" class="form-select">
+                                        <option value="normal">Normal</option>
+                                        <option value="italic">Itálica</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="form-label">Alineación</label>
+                                    <select id="visual-text-align" class="form-select">
+                                        <option value="left">Izquierda</option>
+                                        <option value="center">Centro</option>
+                                        <option value="right">Derecha</option>
+                                        <option value="justify">Justificado</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Espaciados -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                                <div>
+                                    <label class="form-label">Line Height</label>
+                                    <input type="number" id="visual-line-height" class="form-input" min="0.8" max="3" step="0.1">
+                                </div>
+                                <div>
+                                    <label class="form-label">Letter Spacing (em)</label>
+                                    <input type="number" id="visual-letter-spacing" class="form-input" min="-0.5" max="1" step="0.05">
+                                </div>
+                            </div>
+
+                            <!-- Márgenes y Sangría -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                                <div>
+                                    <label class="form-label">Sangría (em)</label>
+                                    <input type="number" id="visual-text-indent" class="form-input" min="0" max="10" step="0.1">
+                                </div>
+                                <div>
+                                    <label class="form-label">Ancho Máximo (%)</label>
+                                    <input type="number" id="visual-max-width" class="form-input" min="10" max="100" step="1">
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                                <div>
+                                    <label class="form-label">Margen Izq (em)</label>
+                                    <input type="number" id="visual-margin-left" class="form-input" min="0" max="20" step="0.1">
+                                </div>
+                                <div>
+                                    <label class="form-label">Margen Der (em)</label>
+                                    <input type="number" id="visual-margin-right" class="form-input" min="0" max="20" step="0.1">
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                                <div>
+                                    <label class="form-label">Margen Sup (em)</label>
+                                    <input type="number" id="visual-margin-top" class="form-input" min="0" max="20" step="0.1">
+                                </div>
+                                <div>
+                                    <label class="form-label">Margen Inf (em)</label>
+                                    <input type="number" id="visual-margin-bottom" class="form-input" min="0" max="20" step="0.1">
+                                </div>
+                            </div>
+
+                            <!-- Opciones Avanzadas -->
+                            <div style="margin-bottom: 12px;">
+                                <label class="form-label" style="margin-bottom: 8px; display: block;">Opciones Avanzadas</label>
+                                <div style="border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; background: var(--bg-secondary);">
+                                    
+                                    <!-- Tipografía Avanzada -->
+                                    <div style="margin-bottom: 12px;">
+                                        <label class="form-label" style="font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; display: block;">Tipografía Avanzada</label>
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                            <div>
+                                                <label class="checkbox-label" style="font-size: 12px;">
+                                                    <input type="checkbox" id="visual-small-caps">
+                                                    <span>Versalitas (Small Caps)</span>
+                                                </label>
+                                            </div>
+                                            <div>
+                                                <label class="checkbox-label" style="font-size: 12px;">
+                                                    <input type="checkbox" id="visual-all-small-caps">
+                                                    <span>Todo Versalitas</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div style="margin-top: 6px;">
+                                            <label class="form-label" style="font-size: 12px;">Transformación Texto</label>
+                                            <select id="visual-text-transform" class="form-select" style="font-size: 12px;">
+                                                <option value="none">Ninguna</option>
+                                                <option value="uppercase">MAYÚSCULAS</option>
+                                                <option value="lowercase">minúsculas</option>
+                                                <option value="capitalize">Tipo Título</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Decoración de Texto -->
+                                    <div style="margin-bottom: 12px;">
+                                        <label class="form-label" style="font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; display: block;">Decoración de Texto</label>
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                            <div>
+                                                <label class="checkbox-label" style="font-size: 12px;">
+                                                    <input type="checkbox" id="visual-underline">
+                                                    <span>Subrayado</span>
+                                                </label>
+                                            </div>
+                                            <div>
+                                                <label class="checkbox-label" style="font-size: 12px;">
+                                                    <input type="checkbox" id="visual-overline">
+                                                    <span>Línea arriba</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px;">
+                                            <div>
+                                                <label class="checkbox-label" style="font-size: 12px;">
+                                                    <input type="checkbox" id="visual-line-through">
+                                                    <span>Tachado</span>
+                                                </label>
+                                            </div>
+                                            <div>
+                                                <label class="form-label" style="font-size: 12px;">Color Subrayado</label>
+                                                <input type="color" id="visual-underline-color" class="form-input" value="#000000" style="height: 28px; padding: 2px;">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Efectos Visuales -->
+                                    <div style="margin-bottom: 12px;">
+                                        <label class="form-label" style="font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; display: block;">Efectos Visuales</label>
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                            <div>
+                                                <label class="form-label" style="font-size: 12px;">Opacidad</label>
+                                                <input type="range" id="visual-opacity" class="form-input" min="0" max="1" step="0.1" value="1" style="width: 100%;">
+                                                <span id="visual-opacity-value" style="font-size: 10px; color: var(--text-secondary);">1.0</span>
+                                            </div>
+                                            <div>
+                                                <label class="form-label" style="font-size: 12px;">Sombra Texto</label>
+                                                <select id="visual-text-shadow" class="form-select" style="font-size: 12px;">
+                                                    <option value="none">Ninguna</option>
+                                                    <option value="light">Sombra Clara</option>
+                                                    <option value="medium">Sombra Media</option>
+                                                    <option value="dark">Sombra Oscura</option>
+                                                    <option value="custom">Personalizada</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div id="text-shadow-custom" style="display: none; margin-top: 8px;">
+                                            <label class="form-label" style="font-size: 12px;">Sombra Personalizada (CSS)</label>
+                                            <input type="text" id="visual-text-shadow-custom" class="form-input" placeholder="ej: 1px 1px 2px #000" style="font-size: 12px;">
+                                        </div>
+                                    </div>
+
+                                    <!-- Fondo y Bordes -->
+                                    <div>
+                                        <label class="form-label" style="font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; display: block;">Fondo y Bordes</label>
+                                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                            <div>
+                                                <label class="checkbox-label" style="font-size: 12px;">
+                                                    <input type="checkbox" id="visual-background">
+                                                    <span>Fondo de Color</span>
+                                                </label>
+                                                <input type="color" id="visual-background-color" class="form-input" value="#ffff00" style="height: 28px; padding: 2px; margin-top: 4px; display: none;">
+                                            </div>
+                                            <div>
+                                                <label class="checkbox-label" style="font-size: 12px;">
+                                                    <input type="checkbox" id="visual-border-bottom">
+                                                    <span>Línea Inferior</span>
+                                                </label>
+                                                <select id="visual-border-bottom-style" class="form-select" style="font-size: 12px; margin-top: 4px; display: none;">
+                                                    <option value="solid">Sólida</option>
+                                                    <option value="dashed">Discontinua</option>
+                                                    <option value="dotted">Punteada</option>
+                                                    <option value="double">Doble</option>
+                                                    <option value="groove">En relieve</option>
+                                                    <option value="ridge">En relieve inverso</option>
+                                                    <option value="inset">Hundido</option>
+                                                    <option value="outset">Sobresaliente</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 8px; margin-top: 12px;">
+                                <button class="btn btn-primary" onclick="guardarEstiloVisual()" style="flex: 1;">Guardar</button>
+                                <button class="btn btn-secondary" onclick="cerrarEditorEstilo()" style="flex: 1;">Cancelar</button>
+                            </div>
+                        </div>
+
+                        <!-- Editor de Código -->
+                        <div id="editor-codigo" style="display: none;">
+                            <label class="form-label">Editar CSS: <span id="css-editor-filename" style="font-family: monospace; font-size: 11px;"></span></label>
+                            <textarea id="css-editor" class="form-textarea" style="font-family: monospace; font-size: 12px; min-height: 200px; resize: vertical;"></textarea>
+                            <div style="display: flex; gap: 8px; margin-top: 8px;">
+                                <button class="btn btn-primary" onclick="guardarCssEstilo()" style="flex: 1;">Guardar CSS</button>
+                                <button class="btn btn-secondary" onclick="cerrarEditorCss()" style="flex: 1;">Cancelar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenido: Exportar -->
+            <div class="right-sidebar-content hidden" data-tab="exportar">
+                <div class="right-sidebar-header">
+                    <span class="right-sidebar-title">Exportar Libro</span>
+                </div>
+                <div style="padding: 12px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto;">
+                    <!-- Portada -->
+                    <div class="form-group">
+                        <label class="form-label">Portada (opcional)</label>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <input type="file" id="export-portada-panel" accept="image/*" class="form-input" style="flex: 1;">
+                            <button type="button" id="btn-editar-portada-panel" class="btn btn-secondary" style="display: none; padding: 8px 12px;" title="Editar portada">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <input type="hidden" id="portada-base64-panel">
+                        <!-- Miniaturas de formatos -->
+                        <div id="miniaturas-panel" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px;"></div>
+                    </div>
+
+                    <!-- Capítulos -->
+                    <div class="form-group">
+                        <label class="form-label">Capítulos (arrastra para reordenar)</label>
+                        <div id="export-capitulos-lista-panel" class="export-chapters-list" style="max-height: 200px;"></div>
+                    </div>
+
+                    <!-- Formatos -->
+                    <div class="form-group">
+                        <label class="form-label">Formato de exportación</label>
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px;">
+                            <button class="btn btn-secondary" onclick="exportarLibroPanel('epub')">EPUB</button>
+                            <button class="btn btn-secondary" onclick="exportarLibroPanel('pdf')">PDF</button>
+                            <button class="btn btn-secondary" onclick="exportarLibroPanel('odt')">ODT</button>
+                            <button class="btn btn-secondary" onclick="exportarLibroPanel('txt')">TXT</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==================== ICONO DE COMENTARIO FLOTANTE ==================== -->
+    <div id="comment-icon" style="display: none; position: fixed; z-index: 1000; cursor: pointer;">
+        <svg viewBox="0 0 24 24" fill="#1976d2" stroke="none" style="width: 28px; height: 28px;">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+        </svg>
+    </div>
+
+    <!-- ==================== MODAL: NUEVO COMENTARIO ==================== -->
+    <div class="modal-overlay" id="modal-nuevo-comentario">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-body">
+                <textarea id="comentario-texto" class="form-input" rows="4" placeholder="Escribe tu comentario..." style="resize: none;"></textarea>
+            </div>
+            <div class="modal-footer" style="justify-content: flex-end; gap: 8px;">
+                <button class="btn-icon" onclick="cerrarModalComentario()" title="Cancelar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+                <button class="btn-icon" onclick="guardarComentario()" title="Guardar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CONTENEDOR DE NOTIFICACIONES ==================== -->
+    <div id="notificaciones" style="position: fixed; bottom: 20px; right: 20px; z-index: 2000;"></div>
+
+    <!-- ==================== MODAL: NUEVO CAPÍTULO ==================== -->
+    <div class="modal-overlay" id="modal-nuevo-capitulo">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Nuevo Capítulo</h3>
+                <button class="modal-close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Nombre del capítulo</label>
+                    <input type="text" id="input-nuevo-capitulo" class="form-input" placeholder="Ej: Capítulo 1 - El Comienzo">
+                </div>
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <button class="btn btn-secondary" onclick="document.getElementById('modal-nuevo-capitulo').classList.remove('active')" title="Cancelar (X)">✕</button>
+                <button class="btn btn-primary" onclick="crearNuevoCapitulo()" title="Crear (V)">✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: NUEVA CARPETA ==================== -->
+    <div class="modal-overlay" id="modal-nueva-carpeta">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Nueva Carpeta</h3>
+                <button class="modal-close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Nombre de la carpeta</label>
+                    <input type="text" id="input-nueva-carpeta" class="form-input" placeholder="Ej: Parte 1">
+                </div>
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <button class="btn btn-secondary" onclick="document.getElementById('modal-nueva-carpeta').classList.remove('active')" title="Cancelar (X)">✕</button>
+                <button class="btn btn-primary" onclick="crearNuevaCarpeta()" title="Crear (V)">✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: RENOMBRAR ==================== -->
+    <div class="modal-overlay" id="modal-renombrar">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Renombrar</h3>
+                <button class="modal-close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Nuevo nombre</label>
+                    <input type="text" id="input-renombrar-nombre" class="form-input">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="document.getElementById('modal-renombrar').classList.remove('active')">Cancelar</button>
+                <button class="btn btn-primary" id="btn-confirmar-renombrar">Renombrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mover capítulo o carpeta de capítulos (destinos bajo /capitulos/) -->
+    <div class="modal-overlay" id="modal-mover-capitulo">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Mover a carpeta</h3>
+                <button type="button" class="modal-close" aria-label="Cerrar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="form-hint" style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">Elige la carpeta dentro de <code>capitulos/</code>. La raíz es la de más arriba.</p>
+                <div id="lista-destino-mover" class="carpeta-destino-lista" style="max-height:50vh;overflow-y:auto;border:1px solid var(--border-color);border-radius:8px;padding:4px;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-cerrar-mover-capitulo">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Proyecto: abrir otra carpeta / crear una nueva -->
+    <div class="modal-overlay" id="modal-proyecto">
+        <div class="modal" style="max-width:520px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Carpeta del proyecto</h3>
+                <button type="button" class="modal-close" aria-label="Cerrar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">Aquí viven <strong>capitulos/</strong>, <strong>notas/</strong>, <strong>versiones/</strong>, <strong>imagenes/</strong>, <strong>backups/</strong>, <strong>estilos/</strong> y <strong>libro-base.css</strong> (apariencia en el editor).</p>
+                <div class="form-group">
+                    <label class="form-label">Abrir carpeta existente (ruta absoluta)</label>
+                    <input type="text" id="input-proyecto-ruta" class="form-input" placeholder="/home/tu/Novela">
+                </div>
+                <div class="form-group" style="margin-top:8px;">
+                    <button type="button" class="btn btn-primary" id="btn-proyecto-abrir-confirmar">Usar esta carpeta</button>
+                </div>
+                <hr style="border:0;border-top:1px solid var(--border-color);margin:16px 0;">
+                <div class="form-group">
+                    <label class="form-label">Carpeta contenedora (padre) — opcional</label>
+                    <input type="text" id="input-proyecto-padre" class="form-input" placeholder="Vacío =…/proyectos junto a la app">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nombre de la carpeta del proyecto</label>
+                    <input type="text" id="input-proyecto-nuevo-nombre" class="form-input" placeholder="Mi_novela">
+                </div>
+                <div class="form-group">
+                    <button type="button" class="btn btn-secondary" id="btn-proyecto-crear-confirmar">Crear y abrir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: NUEVA NOTA ==================== -->
+    <div class="modal-overlay" id="modal-nueva-nota">
+        <div class="modal">
+            <div class="modal-header-simple">
+                <button class="modal-close" onclick="document.getElementById('modal-nueva-nota').classList.remove('active')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="nota-etiquetas-container" class="etiquetas-selector-simple">
+                    <!-- Las etiquetas se cargarán dinámicamente -->
+                </div>
+                <div class="form-group">
+                    <button type="button" class="btn btn-secondary" onclick="mostrarModalCapitulos('nueva')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; margin-right: 8px;">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                        Capítulos
+                    </button>
+                    <span id="nota-capitulos-count" style="margin-left: 8px; font-size: 12px; color: var(--text-secondary);"></span>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="nota-titulo" class="form-input" placeholder="Título de la nota">
+                </div>
+                <div class="form-group">
+                    <textarea id="nota-contenido" class="form-textarea" placeholder="Escribe tu nota en Markdown...&#10;# Título&#10;**Negrita**&#10;*Cursiva*&#10;![Imagen](url)"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer-simple">
+                <button class="btn btn-icon-only" onclick="document.getElementById('modal-nueva-nota').classList.remove('active')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+                <button class="btn btn-icon-only" onclick="crearNuevaNota()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: EDITAR NOTA ==================== -->
+    <div class="modal-overlay" id="modal-editar-nota">
+        <div class="modal">
+            <div class="modal-header-simple">
+                <button class="modal-close" onclick="document.getElementById('modal-editar-nota').classList.remove('active')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="nota-edit-id">
+                <input type="hidden" id="nota-edit-tipo">
+                
+                <!-- Botones de etiquetas y capítulos arriba -->
+                <div style="display: flex; gap: 16px; margin-bottom: 16px;">
+                    <!-- Botón de etiquetas con icono y lista de cajas -->
+                    <div style="flex: 1; display: flex; align-items: center; gap: 8px;">
+                        <button type="button" class="btn btn-secondary btn-icon-only" onclick="mostrarEditorEtiquetasNota()" title="Editar etiquetas">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                                <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                            </svg>
+                        </button>
+                        <div id="nota-edit-etiquetas-chips" style="display: flex; gap: 4px; flex-wrap: wrap; flex: 1;">
+                            <!-- Las etiquetas asignadas se mostrarán como cajas aquí -->
+                        </div>
+                    </div>
+                    
+                    <!-- Botón de capítulos con icono y lista de cajas -->
+                    <div style="flex: 1; display: flex; align-items: center; gap: 8px;">
+                        <button type="button" class="btn btn-secondary btn-icon-only" onclick="mostrarModalCapitulos('editar')" title="Editar capítulos">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                            </svg>
+                        </button>
+                        <div id="nota-edit-capitulos-chips" style="display: flex; gap: 4px; flex-wrap: wrap; flex: 1;">
+                            <!-- Los nombres de capítulos se mostrarán como cajas aquí -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <input type="text" id="nota-edit-titulo" class="form-input" placeholder="Título de la nota">
+                </div>
+                <div class="form-group" style="display: flex; gap: 12px;">
+                    <div style="flex: 1;">
+                        <textarea id="nota-edit-contenido" class="form-textarea" placeholder="Escribe tu nota en Markdown..." style="height: 300px; resize: vertical;"></textarea>
+                    </div>
+                    <div style="flex: 1;">
+                        <div id="nota-edit-preview" class="markdown-preview markdown-body" style="height: 300px; overflow-y: auto; padding: 12px; background: var(--bg-secondary); border-radius: 6px; border: 1px solid var(--border-color);">
+                            <p style="color: var(--text-muted);">Preview</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer-simple">
+                <button class="btn btn-icon-only" onclick="eliminarNota()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                </button>
+                <button class="btn btn-icon-only" onclick="guardarNotaEditada()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                        <polyline points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: SELECCIONAR CAPÍTULOS ==================== -->
+    <div class="modal-overlay" id="modal-seleccionar-capitulos">
+        <div class="modal" style="max-width: 500px; max-height: 80vh;">
+            <div class="modal-header">
+                <h3 class="modal-title">Seleccionar Capítulos</h3>
+                <button class="modal-close" onclick="document.getElementById('modal-seleccionar-capitulos').classList.remove('active')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto; max-height: 60vh;">
+                <div id="seleccionar-capitulos-container" class="capitulos-lista">
+                    <!-- Los capítulos se cargarán dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: SELECCIONAR ETIQUETAS (EDITOR NOTAS) ==================== -->
+    <div class="modal-overlay" id="modal-seleccionar-etiquetas-notas">
+        <div class="modal" style="max-width: 400px; max-height: 80vh;">
+            <div class="modal-header">
+                <h3 class="modal-title">Seleccionar Etiquetas</h3>
+                <button class="modal-close" onclick="cerrarModalEtiquetasNotas()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto; max-height: 60vh;">
+                <div id="notas-editor-etiquetas-container" class="etiquetas-selector-simple">
+                    <!-- Las etiquetas se cargarán dinámicamente -->
+                </div>
+            </div>
+            <div class="modal-footer-simple">
+                <button class="btn btn-primary" onclick="cerrarModalEtiquetasNotas()">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: VISTA DE PÁGINA ==================== -->
+    <div class="modal-overlay" id="modal-vista-pagina">
+        <div class="modal modal-vista-pagina">
+            <div class="modal-header-simple">
+                <button class="modal-close" onclick="cerrarVistaPagina()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+                <button class="btn btn-primary" onclick="imprimirVistaPagina()" style="margin-left: auto;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; margin-right: 8px;">
+                        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                        <rect x="6" y="14" width="12" height="8"></rect>
+                    </svg>
+                    Imprimir
+                </button>
+            </div>
+            <div class="modal-body modal-body-vista-pagina">
+                <div id="vista-pagina-contenido"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: BÚSQUEDA Y REEMPLAZO ==================== -->
+    <div class="modal-overlay" id="modal-search">
+        <div class="modal modal-search">
+            <div class="modal-header">
+                <h3 class="modal-title">Buscar y Reemplazar</h3>
+                <button class="modal-close" onclick="cerrarModalBusqueda()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="search-form">
+                    <div class="form-group">
+                        <label for="search-text">Buscar:</label>
+                        <input type="text" id="search-text" class="form-input" placeholder="Texto a buscar...">
+                    </div>
+                    <div class="form-group">
+                        <label for="replace-text">Reemplazar con:</label>
+                        <input type="text" id="replace-text" class="form-input" placeholder="Texto de reemplazo...">
+                    </div>
+                    <div class="search-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="search-case-sensitive">
+                            <span>Distinguir mayúsculas/minúsculas</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="search-whole-word">
+                            <span>Palabra completa</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="search-regex">
+                            <span>Expresión regular</span>
+                        </label>
+                    </div>
+                    <div class="search-results" id="search-results">
+                        <span id="search-count">0 resultados</span>
+                    </div>
+                    <div class="search-buttons">
+                        <button class="btn btn-secondary" onclick="buscarAnterior()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; margin-right: 8px;">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg>
+                            Anterior
+                        </button>
+                        <button class="btn btn-secondary" onclick="buscarSiguiente()">
+                            Siguiente
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px; margin-left: 8px;">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </button>
+                        <button class="btn btn-primary" onclick="reemplazarUno()">Reemplazar</button>
+                        <button class="btn btn-primary" onclick="reemplazarTodos()">Reemplazar todos</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: NUEVA SUGERENCIA ==================== -->
+    <div class="modal-overlay" id="modal-nueva-sugerencia">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Añadir Sugerencia</h3>
+                <button class="modal-close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Texto original</label>
+                    <input type="text" id="sugerencia-texto-original" class="form-input" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Texto sugerido</label>
+                    <input type="text" id="sugerencia-texto" class="form-input" placeholder="Escribe tu sugerencia...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Comentario (opcional)</label>
+                    <textarea id="sugerencia-comentario" class="form-textarea" placeholder="Explica tu sugerencia..."></textarea>
+                </div>
+                <input type="hidden" id="sugerencia-capitulo">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="document.getElementById('modal-nueva-sugerencia').classList.remove('active')">Cancelar</button>
+                <button class="btn btn-primary" onclick="crearSugerencia()">Añadir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: LOGIN ==================== -->
+    <div class="modal-overlay" id="modal-login">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Bienvenido a LL Writer</h3>
+                <button class="modal-close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 20px;">Ingresa tu nombre de usuario para comenzar a trabajar. El nombre debe ser único.</p>
+                <div class="settings-item">
+                    <label class="settings-label">Nombre de usuario</label>
+                    <input type="text" id="login-usuario" class="settings-input" placeholder="Tu nombre" autocomplete="off">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="iniciarSesion()">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIGURACIÓN ==================== -->
+    <div class="modal-overlay" id="modal-configuracion">
+        <div class="modal" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Configuración</h3>
+                <button class="modal-close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <!-- Metadatos del libro -->
+                <div class="settings-section">
+                    <h4 class="settings-section-title">Metadatos del Libro</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Título</label>
+                            <input type="text" id="config-titulo" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Autor</label>
+                            <input type="text" id="config-autor" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sinopsis</label>
+                        <textarea id="config-sinopsis" class="form-textarea" style="min-height: 80px;"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Idioma</label>
+                            <select id="config-idioma" class="form-select">
+                                <option value="es">Español</option>
+                                <option value="en">Inglés</option>
+                                <option value="fr">Francés</option>
+                                <option value="de">Alemán</option>
+                                <option value="pt">Portugués</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Derechos</label>
+                            <input type="text" id="config-derechos" class="form-input" placeholder="© 2024">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preferencias -->
+                <div class="settings-section">
+                    <h4 class="settings-section-title">Preferencias</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Guardado automático (segundos)</label>
+                            <input type="number" id="config-auto-save" class="form-input" min="10" max="300" value="30">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Máximo de versiones</label>
+                            <input type="number" id="config-max-versions" class="form-input" min="1" max="50" value="10">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Estado inicial de paneles</label>
+                            <select id="config-estado-paneles" class="form-select">
+                                <option value="visibles">Visibles</option>
+                                <option value="ocultos">Ocultos</option>
+                                <option value="recordar">Recordar último estado</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Panel izquierdo</label>
+                            <select id="config-panel-izquierdo" class="form-select">
+                                <option value="visible">Visible</option>
+                                <option value="oculto">Oculto</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Panel derecho</label>
+                            <select id="config-panel-derecho" class="form-select">
+                                <option value="visible">Visible</option>
+                                <option value="oculto">Oculto</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Panel de notas</label>
+                            <select id="config-panel-notas" class="form-select">
+                                <option value="visible">Visible</option>
+                                <option value="oculto">Oculto</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Temas -->
+                <div class="settings-section">
+                    <h4 class="settings-section-title">Tema de la Interfaz</h4>
+                    <div id="presets-container" class="settings-grid"></div>
+                </div>
+
+                <!-- Personalizar tema -->
+                <div class="settings-section">
+                    <h4 class="settings-section-title">Personalizar Tema</h4>
+                    <div class="color-picker-group">
+                        <span class="color-picker-label">Fondo</span>
+                        <input type="color" id="color-bg" class="color-picker-input" value="#ffffff">
+                        <input type="text" id="color-bg-hex" class="color-picker-hex" value="#ffffff" maxlength="7">
+                    </div>
+                    <div class="color-picker-group">
+                        <span class="color-picker-label">Texto</span>
+                        <input type="color" id="color-text" class="color-picker-input" value="#2c2c2c">
+                        <input type="text" id="color-text-hex" class="color-picker-hex" value="#2c2c2c" maxlength="7">
+                    </div>
+                    <div class="color-picker-group">
+                        <span class="color-picker-label">Acento</span>
+                        <input type="color" id="color-accent" class="color-picker-input" value="#4a90a4">
+                        <input type="text" id="color-accent-hex" class="color-picker-hex" value="#4a90a4" maxlength="7">
+                    </div>
+                    <div class="color-picker-group">
+                        <span class="color-picker-label">Borde</span>
+                        <input type="color" id="color-border" class="color-picker-input" value="#d8d8d0">
+                        <input type="text" id="color-border-hex" class="color-picker-hex" value="#d8d8d0" maxlength="7">
+                    </div>
+                    <div class="color-picker-group">
+                        <span class="color-picker-label">Panel lateral</span>
+                        <input type="color" id="color-sidebar" class="color-picker-input" value="#f5f5f0">
+                        <input type="text" id="color-sidebar-hex" class="color-picker-hex" value="#f5f5f0" maxlength="7">
+                    </div>
+                    <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--border-color);">
+                    <div class="color-picker-group">
+                        <span class="color-picker-label">Fondo del área de trabajo</span>
+                        <input type="color" id="color-editor-bg" class="color-picker-input" value="#e8e8e0">
+                        <input type="text" id="color-editor-bg-hex" class="color-picker-hex" value="#e8e8e0" maxlength="7">
+                    </div>
+                    <div class="color-picker-group">
+                        <span class="color-picker-label">Color de la página</span>
+                        <input type="color" id="color-page" class="color-picker-input" value="#ffffff">
+                        <input type="text" id="color-page-hex" class="color-picker-hex" value="#ffffff" maxlength="7">
+                    </div>
+                    <div class="color-picker-group">
+                        <span class="color-picker-label">Color del texto escrito</span>
+                        <input type="color" id="color-editor-text" class="color-picker-input" value="#2c2c2c">
+                        <input type="text" id="color-editor-text-hex" class="color-picker-hex" value="#2c2c2c" maxlength="7">
+                    </div>
+                    <div class="color-picker-group">
+                        <span class="color-picker-label">Fondo del menú de edición</span>
+                        <input type="color" id="color-toolbar" class="color-picker-input" value="#f5f5f0">
+                        <input type="text" id="color-toolbar-hex" class="color-picker-hex" value="#f5f5f0" maxlength="7">
+                    </div>
+                    <div class="color-picker-group">
+                        <span class="color-picker-label">Texto del menú de edición</span>
+                        <input type="color" id="color-toolbar-text" class="color-picker-input" value="#333333">
+                        <input type="text" id="color-toolbar-text-hex" class="color-picker-hex" value="#333333" maxlength="7">
+                    </div>
+                    <div class="form-group" style="margin-top: 12px;">
+                        <label class="form-label">Nombre del preset</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="preset-nombre" class="form-input" placeholder="Mi Tema" style="flex: 1;">
+                            <button class="btn btn-secondary" id="btn-guardar-tema">Guardar</button>
+                        </div>
+                </div>
+
+                <!-- Sombras temáticas -->
+                <div class="settings-section" style="margin-top: 20px;">
+                    <h4 class="settings-section-title">Sombras temáticas</h4>
+                    <div class="form-group">
+                        <label class="form-label">Imagen de fondo</label>
+                        <select id="config-bg-image" class="form-select">
+                            <option value="none">Ninguna</option>
+                            <!-- Las opciones se cargan dinámicamente desde /api/images/listar -->
+                            <option value="custom" disabled>──────────</option>
+                            <option value="custom">Personalizada (subir)</option>
+                        </select>
+                    </div>
+                    <div id="custom-bg-upload" class="form-group" style="display: none;">
+                        <label class="form-label">Subir imagen personalizada</label>
+                        <input type="file" id="config-bg-image-upload" class="form-input" accept="image/*">
+                    </div>
+                    <div class="form-row" style="margin-top: 12px;">
+                        <div class="form-group">
+                            <label class="form-label">Opacidad</label>
+                            <input type="range" id="config-bg-opacity" min="0" max="100" value="30" style="width: 100%;">
+                            <span id="config-bg-opacity-value">30%</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Modo de fusión</label>
+                            <select id="config-bg-blend" class="form-select">
+                                <option value="multiply">Multiply</option>
+                                <option value="overlay">Overlay</option>
+                                <option value="soft-light">Soft Light</option>
+                                <option value="screen">Screen</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Etiquetas de notas -->
+                <div class="settings-section">
+                    <h4 class="settings-section-title">Etiquetas de Notas</h4>
+                    <div id="config-etiquetas-container" class="settings-grid">
+                        <!-- Las etiquetas se cargarán dinámicamente -->
+                    </div>
+                    <div class="form-group" style="margin-top: 12px;">
+                        <label class="form-label">Nueva etiqueta</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="nueva-etiqueta-nombre" class="form-input" placeholder="Nombre (separar por coma para múltiples)" style="flex: 1;">
+                            <button class="btn btn-secondary" onclick="crearNuevaEtiqueta()">Agregar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="document.getElementById('modal-configuracion').classList.remove('active')">Cancelar</button>
+                <button class="btn btn-primary" onclick="guardarConfiguracion()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: EDITOR DE IMÁGENES ==================== -->
+    <div class="modal-overlay" id="modal-editor-imagen" style="z-index: 10001;">
+        <div class="modal" style="width: 90vw; height: 90vh; max-width: 1200px; max-height: 800px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Editor de Imágenes</h3>
+                <button onclick="cerrarEditorImagen()" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 20px; display: flex; flex-direction: column; height: calc(100% - 60px);">
+                <!-- Contenedor del canvas -->
+                <div id="editor-canvas-container" style="flex: 1; background: #f5f5f5; border: 2px solid #ddd; border-radius: 8px; display: flex; align-items: center; justify-content: center; position: relative;">
+                    <canvas id="editor-canvas" style="max-width: 100%; max-height: 100%; background: white; box-shadow: 0 4px 12px rgba(0,0,0,0.1);"></canvas>
+                </div>
+                
+                <!-- Controles básicos -->
+                <div style="margin-top: 20px; display: flex; justify-content: center; gap: 10px;">
+                    <button onclick="cerrarEditorImagen()" class="btn btn-secondary">Cancelar</button>
+                    <button onclick="guardarImagen()" class="btn btn-primary">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: EXPORTAR ==================== -->
+    <div class="modal-overlay" id="modal-exportar">
+        <div class="modal" style="max-width: 800px; max-height: 90vh;">
+            <div class="modal-header">
+                <h3 class="modal-title">Exportar Libro</h3>
+                <button class="modal-close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" style="max-height: calc(90vh - 150px); overflow-y: auto;">
+                <!-- Metadatos -->
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label class="form-label">Título del libro</label>
+                        <input type="text" id="export-titulo" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Autor</label>
+                        <input type="text" id="export-autor" class="form-input">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Sinopsis</label>
+                    <textarea id="export-sinopsis" class="form-textarea" style="min-height: 60px;"></textarea>
+                </div>
+
+                <!-- Portada -->
+                <div class="form-group">
+                    <label class="form-label">Portada (opcional)</label>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <input type="file" id="export-portada" accept="image/*" class="form-input" style="flex: 1;">
+                        <button type="button" id="btn-editar-portada" class="btn btn-secondary" style="display: none; padding: 8px 12px;" title="Editar portada">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <input type="hidden" id="portada-base64">
+                    <!-- Miniaturas de formatos -->
+                    <div id="miniaturas-export" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px;"></div>
+                </div>
+
+                <!-- Lista de capítulos para exportar -->
+                <div class="form-group">
+                    <label class="form-label">Capítulos (arrastra para reordenar)</label>
+                    <div id="export-capitulos-lista" class="export-chapters-list"></div>
+                </div>
+
+                <!-- Formatos -->
+                <div class="form-group">
+                    <label class="form-label">Formato de exportación</label>
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 8px;">
+                        <button class="btn btn-secondary" onclick="exportarLibro('epub')">
+                            EPUB
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportarLibro('pdf')">
+                            PDF
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportarLibro('odt')">
+                            ODT
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportarLibro('txt')">
+                            TXT
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="document.getElementById('modal-exportar').classList.remove('active')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: VISTA PREVIA DE ESTILOS ==================== -->
+    <div class="modal-overlay" id="modal-preview-estilo">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Vista Previa</h3>
+                <button class="modal-close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 24px; background: white;">
+                <div id="estilo-preview" contenteditable="true" style="font-family: 'Baskervville'; color: #2c2c2c; min-height: 100px; padding: 12px; border: 1px solid #ddd; border-radius: 4px; outline: none;">
+                    El texto de ejemplo para previsualizar el estilo seleccionado. Puedes escribir aquí lo que quieras para ver cómo se ve con el estilo actual.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <!-- editor.js eliminado - reemplazado por tiptap-editor -->
+    <script src="{{ url_for('static', filename='js/biblioteca-updated.js') }}?v=106"></script>
+    <script src="{{ url_for('static', filename='js/style-editor.js') }}?v=1"></script>
+    <script src="{{ url_for('static', filename='js/tiptap-editor.bundle.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/context-menu-override.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/modo-editor-handler.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/tiptap-editor-custom.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/cinematic-editor.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/grammar-check.js') }}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+    <!-- fabric.js eliminado para evitar conflictos -->
+
+    <!-- Inicializar carga de capítulos -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Inicializando carga de capítulos...');
+            // Esperar a que biblioteca.js se cargue
+            setTimeout(function() {
+                if (typeof window.cargarArbolCapitulos === 'function') {
+                    console.log('✅ Llamando a cargarArbolCapitulos()');
+                    window.cargarArbolCapitulos().then(function() {
+                        // Aplicar estado inicial de paneles
+                        if (typeof window.aplicarEstadoInicialPaneles === 'function') {
+                            window.aplicarEstadoInicialPaneles();
+                        }
+                        
+                        // Después de cargar el árbol, intentar abrir el último capítulo guardado
+                        const ultimoCapitulo = localStorage.getItem('ll-writer-ultimo-capitulo');
+                        if (ultimoCapitulo) {
+                            console.log('📖 Intentando abrir último capítulo guardado:', ultimoCapitulo);
+                            if (typeof window.abrirCapitulo === 'function') {
+                                window.abrirCapitulo(ultimoCapitulo);
+                            } else if (typeof window.abrirCapituloBiblioteca === 'function') {
+                                window.abrirCapituloBiblioteca(ultimoCapitulo);
+                            }
+                        } else {
+                            console.log('ℹ️ No hay último capítulo guardado');
+                        }
+                    });
+                } else {
+                    console.error('❌ cargarArbolCapitulos no está disponible');
+                }
+            }, 100);
+        });
+    </script>
+
+    <style>
+        /* Estilos para notificaciones */
+        .notificacion {
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            box-shadow: 0 4px 12px var(--shadow-color);
+            margin-bottom: 8px;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.3s ease;
+        }
+        .notificacion.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .notificacion-success { border-left: 4px solid var(--success-color); }
+        .notificacion-error { border-left: 4px solid var(--error-color); }
+        .notificacion-warning { border-left: 4px solid var(--warning-color); }
+        .notificacion-info { border-left: 4px solid var(--info-color); }
+
+        /* Estilos para versiones */
+        .version-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+        .version-fecha {
+            flex: 1;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            padding: 8px 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .breadcrumb-root {
+            cursor: pointer;
+            color: var(--accent-color);
+        }
+        .breadcrumb-root:hover {
+            text-decoration: underline;
+        }
+        .breadcrumb-sep {
+            margin: 0 4px;
+            color: var(--text-muted);
+        }
+        .breadcrumb-item {
+            cursor: pointer;
+        }
+        .breadcrumb-item:hover {
+            text-decoration: underline;
+        }
+
+        /* CSS Reset para eliminar margin/padding por defecto */
+        html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            height: 100% !important;
+            overflow: hidden !important;
+        }
+        
+        /* Estilos para library-actions */
+        .library-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        /* Estilos para ocultar/mostrar barras laterales */
+        .sidebar,
+        .right-sidebar,
+        .notes-sidebar {
+            position: fixed !important;
+            top: 0px !important;
+            bottom: 0 !important;
+            z-index: 99 !important;
+            transform: translateX(-100%) !important;
+            transition: transform 0.3s ease !important;
+        }
+        
+        .sidebar {
+            left: 0 !important;
+        }
+        
+        .right-sidebar,
+        .notes-sidebar {
+            right: 0 !important;
+            transform: translateX(100%) !important;
+        }
+        
+        .sidebar.open,
+        .right-sidebar.open,
+        .notes-sidebar.open {
+            transform: translateX(0) !important;
+        }
+        
+        /* Estados para JavaScript híbrido */
+        .sidebar.hidden {
+            transform: translateX(-100%) !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            z-index: 999 !important;
+        }
+        
+        .right-sidebar.hidden {
+            transform: translateX(100%) !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            z-index: 999 !important;
+        }
+        
+        .notes-sidebar.hidden {
+            transform: translateX(100%) !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            z-index: 999 !important;
+        }
+        
+        .right-sidebar.open {
+            transform: translateX(0) !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            z-index: 1000 !important;
+        }
+        
+        .notes-sidebar.open {
+            transform: translateX(0) !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            z-index: 1000 !important;
+        }
+        
+        .sidebar, .right-sidebar, .notes-sidebar {
+            transition: all 0.3s ease !important;
+        }
+        
+        /* Workspace que ocupa espacio libre */
+        .workspace {
+            transition: margin-top 0.3s ease;
+            margin-top: 48px; /* Altura del topbar */
+            margin-left: 0;
+            margin-right: 0;
+        }
+        
+        /* ==================== ÁRBOL JERÁRQUICO MEJORADO ==================== */
+        
+        /* Sidebar con ancho mínimo para nombres largos */
+        .sidebar {
+            min-width: 250px;
+        }
+        
+        /* Contenedor principal del árbol */
+        .tree-container {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            user-select: none;
+        }
+        
+        /* Elementos de la lista (Carpetas y Archivos) */
+        .tree-item {
+            position: relative;
+            margin: 1px 0;
+        }
+        
+        .tree-item-content {
+            display: flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+        
+        .tree-item-content:hover {
+            background: rgba(var(--accent-rgb), 0.1);
+        }
+        
+        .tree-item.active .tree-item-content {
+            background: var(--accent-color);
+            color: white;
+            box-shadow: 0 2px 4px rgba(var(--accent-rgb), 0.2);
+        }
+        
+        /* Icono de expansión con rotación */
+        .tree-expand {
+            width: 16px;
+            height: 16px;
+            margin-right: 4px;
+            transition: transform 0.2s ease;
+            color: var(--text-muted);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        
+        .tree-item.is-collapsed .tree-expand {
+            transform: rotate(-90deg);
+        }
+        
+        /* Íconos de carpetas y archivos */
+        .tree-icon {
+            margin-right: 6px;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .tree-icon.folder {
+            color: var(--accent-color);
+        }
+        
+        /* Nombres con diferenciación visual */
+        .tree-name {
+            flex: 1;
+            font-size: 13px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-transform: none !important;
+            font-variant: normal !important;
+            font-style: normal !important;
+            letter-spacing: normal !important;
+        }
+        
+        /* Carpetas: texto más grueso y brillante */
+        .tree-item[data-es-carpeta="true"] .tree-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        /* Capítulos (archivos): color más tenue */
+        .tree-item[data-es-carpeta="false"] .tree-name {
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+        
+        /* Capítulo activo (el que se está editando) */
+        .tree-item.is-active[data-es-carpeta="false"] .tree-name {
+            color: var(--accent-color);
+            background: rgba(var(--accent-rgb), 0.1);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+        
+        /* Indicador visual para archivos */
+        .tree-item[data-es-carpeta="false"] .tree-name::before {
+            content: "•";
+            margin-right: 8px;
+            opacity: 0.4;
+            font-size: 10px;
+        }
+        
+        /* Acciones (botón de menú) */
+        .tree-actions {
+            display: none;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        
+        .tree-item-content:hover .tree-actions {
+            display: flex;
+        }
+        
+        .tree-action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 2px 4px;
+            font-size: 12px;
+            opacity: 0.6;
+            border-radius: 2px;
+            transition: all 0.2s ease;
+        }
+        
+        .tree-action-btn:hover {
+            opacity: 1;
+            background: rgba(var(--accent-rgb), 0.1);
+        }
+        
+        /* Estructura jerárquica con escalonado progresivo */
+        .tree-children {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            position: relative;
+        }
+        
+        /* Guía visual para la jerarquía */
+        .tree-children::before {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: var(--border-color);
+            opacity: 0.3;
+        }
+        
+        /* Escalonado progresivo para subniveles - CORREGIDO */
+        .tree-children > .tree-item > .tree-item-content {
+            margin-left: 24px;
+            position: relative;
+        }
+        
+        /* Conexión visual desde la guía al elemento */
+        .tree-children > .tree-item > .tree-item-content::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            width: 12px;
+            height: 1px;
+            background: var(--border-color);
+            opacity: 0.3;
+        }
+        
+        /* Niveles más profundos con mayor indentación */
+        .tree-children > .tree-children > .tree-item > .tree-item-content {
+            margin-left: 48px;
+        }
+        
+        .tree-children > .tree-children > .tree-children > .tree-item > .tree-item-content {
+            margin-left: 72px;
+        }
+        
+        /* Checkbox de selección */
+        .tree-checkbox {
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+        
+        /* Estados especiales */
+        .tree-item.dragging {
+            opacity: 0.5;
+        }
+        
+        .tree-item-content.dragover {
+            background: rgba(var(--accent-rgb), 0.2);
+            border: 1px dashed var(--accent-color);
+        }
+
+        .proyecto-line {
+            margin: 0 8px 8px;
+            padding: 6px 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+        .proyecto-line-label {
+            display: block;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+        .proyecto-line-name {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* Barra de acciones en lote */
+        .acciones-lote-barra {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            margin: 8px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--accent-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.2);
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        .acciones-lote-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .acciones-lote-count {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-color);
+            background: rgba(var(--accent-rgb), 0.1);
+            padding: 4px 12px;
+            border-radius: 16px;
+        }
+        
+        .acciones-lote-botones {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .acciones-lote-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        
+        .acciones-lote-eliminar {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+        
+        .acciones-lote-eliminar:hover {
+            background: rgba(220, 53, 69, 0.2);
+            transform: translateY(-1px);
+        }
+        
+        .acciones-lote-mover {
+            background: rgba(13, 110, 253, 0.1);
+            color: #0d6efd;
+        }
+        
+        .acciones-lote-mover:hover {
+            background: rgba(13, 110, 253, 0.2);
+            transform: translateY(-1px);
+        }
+        
+        .acciones-lote-duplicar {
+            background: rgba(25, 135, 84, 0.1);
+            color: #198754;
+        }
+        
+        .acciones-lote-duplicar:hover {
+            background: rgba(25, 135, 84, 0.2);
+            transform: translateY(-1px);
+        }
+        
+        .acciones-lote-renombrar {
+            background: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+        }
+        
+        .acciones-lote-renombrar:hover {
+            background: rgba(255, 193, 7, 0.2);
+            transform: translateY(-1px);
+        }
+        
+        .acciones-lote-limpiar {
+            background: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+        }
+        
+        .acciones-lote-limpiar:hover {
+            background: rgba(108, 117, 125, 0.2);
+            transform: translateY(-1px);
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Responsive para móviles */
+        @media (max-width: 768px) {
+            .acciones-lote-barra {
+                flex-direction: column;
+                gap: 12px;
+                padding: 12px;
+            }
+            
+            .acciones-lote-botones {
+                justify-content: center;
+            }
+            
+            .acciones-lote-btn {
+                font-size: 11px;
+                padding: 4px 8px;
+            }
+        }
+
+            /* Drag & Drop (solo resaltado en árbol si se reactiva) */
+            .tree-item.dragging {
+                opacity: 0.5;
+            }
+            
+            /* Drop indicator - muestra acción al arrastrar */
+            .drop-indicator {
+                position: absolute;
+                left: 0;
+                right: 0;
+                height: 4px;
+                border-radius: 2px;
+                z-index: 100;
+                font-size: 11px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                padding: 2px 8px;
+                white-space: nowrap;
+                pointer-events: none;
+            }
+            .drop-indicator-before {
+                top: -2px;
+                background: linear-gradient(90deg, #22c55e, #4ade80);
+                color: white;
+            }
+            .drop-indicator-after {
+                bottom: -2px;
+                background: linear-gradient(90deg, #3b82f6, #60a5fa);
+                color: white;
+            }
+            .drop-indicator-into {
+                background: linear-gradient(90deg, #f59e0b, #fbbf24);
+                color: white;
+                border-radius: 4px;
+                top: 50%;
+                transform: translateY(-50%);
+                left: 10px;
+                right: auto;
+                width: auto;
+            }
+            .drop-indicator-reorder {
+                background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+                color: white;
+                border-radius: 4px;
+                top: 50%;
+                transform: translateY(-50%);
+                left: 10px;
+                right: auto;
+                width: auto;
+                height: 4px;
+                font-size: 11px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                padding: 2px 8px;
+                white-space: nowrap;
+                pointer-events: none;
+            }
+        }
+        .drop-indicator-before {
+            top: -2px;
+            background: linear-gradient(90deg, #22c55e, #4ade80);
+            color: white;
+        }
+        .drop-indicator-after {
+            bottom: -2px;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            color: white;
+        }
+        .drop-indicator-into {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            color: white;
+            border-radius: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            left: 10px;
+            right: auto;
+            width: auto;
+        }
+        .drop-indicator-reorder {
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+            color: white;
+            border-radius: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            left: 10px;
+            right: auto;
+            width: auto;
+        }
+
+        /* Exportar capítulos */
+        .export-chapters-list {
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px;
+            background: var(--bg-secondary);
+        }
+        .export-chapter-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            margin-bottom: 4px;
+            background: var(--bg-primary);
+            border-radius: 6px;
+            cursor: move;
+            transition: background 0.2s;
+        }
+        .export-chapter-item:hover {
+            background: var(--bg-hover);
+        }
+        .export-chapter-item.dragging {
+            opacity: 0.5;
+        }
+        .export-chapter-handle {
+            margin-right: 8px;
+            cursor: move;
+            color: var(--text-muted);
+        }
+        .export-chapter-checkbox {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        .export-chapter-name {
+            flex: 1;
+            font-size: 13px;
+        }
+        .export-chapter-fecha {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Botones de exportar */
+        .btn svg {
+            margin-right: 6px;
+        }
+
+</style>
+</head>
+</html>

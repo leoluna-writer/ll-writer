@@ -1,0 +1,222 @@
+/* LL Writer - Estilos del Editor Tiptap
+   Estilos específicos para el editor de texto ProseMirror/Tiptap
+   
+   NOTA: Los estilos de párrafos y headings ahora se cargan desde los presets CSS
+   en /data/estilos/. Este archivo solo contiene estilos base del editor.
+*/
+
+/* ==================== ESTILOS DEL EDITOR TIPTAP ==================== */
+
+/* Estilos base del editor */
+.ProseMirror {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #2c2c2c;
+    outline: none;
+}
+
+/* Estilos de párrafo base */
+.ProseMirror p {
+    margin: 0;
+}
+
+/* Los estilos específicos (style-p1, style-p2, style-h1, etc.) 
+   ahora se cargan desde los presets CSS en /data/estilos/ */
+
+/* Espacio al final del contenido del editor */
+.ProseMirror::after {
+    content: "";
+    display: block;
+    height: 100px; /* Espacio al final para escritura cómoda */
+    width: 100%;
+}
+
+/* Contenedor de centrado de página - usa blockquote en Tiptap */
+.ProseMirror .portada-centered-container {
+    text-align: center !important;
+    margin: 40vh auto 40vh auto !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    page-break-inside: avoid !important;
+    box-sizing: border-box !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    display: block !important;
+    border: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+/* Fallback para EPUB del contenedor de portada */
+.portada-centered-container {
+    text-align: center !important;
+    margin: 8cm auto 2cm auto !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    page-break-inside: avoid !important;
+    box-sizing: border-box !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    display: block !important;
+    border: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+/* Page Break */
+.ProseMirror hr.page-break {
+    border: none;
+    border-top: 2px dashed #999;
+    margin: 2em 0;
+    position: relative;
+}
+
+.ProseMirror hr.page-break::after {
+    content: "§";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 0 10px;
+    color: #666;
+    font-size: 16px;
+}
+
+/* Divider */
+.ProseMirror .divider {
+    text-align: center;
+    margin: 2em 0;
+    color: #666;
+    font-family: "Libre Baskerville";
+    font-size: 18px;
+    letter-spacing: 0.2em;
+}
+
+/* Toolbar select styles */
+.toolbar-select {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 30px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+}
+
+.toolbar-select:hover {
+    background-color: var(--hover-bg);
+    color: var(--text-primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232c2c2c' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+}
+
+.toolbar-select:focus {
+    outline: none;
+    background-color: var(--hover-bg);
+    color: var(--text-primary);
+}
+
+/* Toolbar overflow menu */
+.toolbar-overflow {
+    position: relative;
+    margin-left: auto;
+}
+
+.toolbar-overflow-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 4px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    min-width: 180px;
+    padding: 4px 0;
+    z-index: 1000;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.toolbar-overflow-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-primary);
+    transition: background 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toolbar-overflow-item:hover {
+    background: var(--bg-secondary);
+}
+
+.toolbar-overflow-item select {
+    width: 100%;
+    padding: 4px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    background: white;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.toolbar-overflow-item button {
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    font-size: 14px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toolbar-overflow-item button:hover {
+    background: var(--bg-secondary);
+}
+
+.toolbar-overflow-separator {
+    height: 1px;
+    background: var(--border-color);
+    margin: 4px 0;
+}
+
+.color-picker-input::-webkit-color-swatch-wrapper {
+    padding: 2px;
+}
+
+.color-picker-input::-webkit-color-swatch {
+    border: none;
+    border-radius: 2px;
+}
+
+.color-picker-hex {
+    width: 80px;
+    padding: 4px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: monospace;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.color-picker-hex:focus {
+    outline: none;
+    border-color: var(--accent-color);
+}

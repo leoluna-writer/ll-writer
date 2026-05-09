@@ -1,0 +1,65 @@
+/* Estilos para centrado vertical de portada */
+.portada-centered-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: absolute; /* Posicionamiento absoluto para cálculo dinámico */
+    width: 90%; /* 90% del ancho del contenedor */
+    max-width: 720px; /* Límite máximo para legibilidad */
+    height: 70vh; /* Altura dinámica basada en viewport */
+    padding: 2em 1em; /* Padding horizontal reducido */
+    page-break-inside: avoid;
+    box-sizing: border-box;
+    border-radius: 4px; /* Bordes redondeados para integrarse mejor */
+    overflow: hidden; /* Evitar contenido que cause scroll */
+    /* La posición se establecerá dinámicamente con JavaScript */
+}
+
+/* REMOVIDO: Estas reglas limitaban el scroll del editor */
+/* El scroll debe funcionar normalmente incluso con portada centrada */
+
+/* Preservar blockquote cuando se aplican estilos de portada */
+.portada-centered-container[data-preserve-blockquote="true"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    width: 100%;
+    margin: 0;
+    padding: 2em 0;
+    page-break-inside: avoid;
+}
+
+/* Centrar texto dentro del blockquote */
+.portada-centered-container p {
+    text-align: center;
+    margin: 0.5em 0;
+    page-break-inside: avoid;
+}
+
+/* Estilos específicos para Kindle */
+.amzn-mobi .portada-centered-container {
+    min-height: 90vh;
+    padding: 1em 0;
+}
+
+/* Para EPUB - soporte flexbox */
+@supports (display: flex) {
+    .portada-centered-container {
+        display: flex;
+    }
+}
+
+/* Fallback para lectores antiguos sin soporte flexbox */
+@supports not (display: flex) {
+    .portada-centered-container {
+        display: block;
+        text-align: center;
+        margin: 3em auto;
+        padding: 2em 0;
+        max-width: 800px;
+        min-height: auto;
+    }
+}

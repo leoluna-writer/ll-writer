@@ -1,0 +1,336 @@
+/* LL Writer - Estilos del Contenido del Libro
+   Estilos base para la visualización del texto del libro
+*/
+
+/* ==================== RESET DE PÁRRAFOS ==================== */
+body {
+    font-family: "Libre Baskerville", "Baskerville", "Linux Libertine", "Georgia",
+                 "Times New Roman", "FreeSerif", serif;
+    color: #2c2c2c;
+    max-width: 750px;
+    margin: 40px auto;
+    line-height: 1.6;
+    background-color: #ffffff;
+    padding: 50px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==================== PÁRRAFOS ==================== */
+p {
+    margin-top: 0;
+    margin-bottom: 0;
+    line-height: 1.6;
+    font-size: 16pt;
+}
+
+/* P1: Párrafo Inicial (Sin sangría)
+   Usar al inicio de cada capítulo o sección */
+p.p1,
+.paragraph-initial {
+    font-size: 16pt;
+    text-align: justify;
+    text-indent: 0;
+    margin-bottom: 0;
+}
+
+/* P2: Párrafo con Sangría (Estándar de novela)
+   El estándar para el cuerpo del texto */
+p.p2,
+.paragraph-standard {
+    font-size: 16pt;
+    text-align: justify;
+    text-indent: 2.5em;
+    margin-bottom: 0;
+}
+
+/* Primera letra de cada capítulo (drop cap) */
+p.p1:first-of-type::first-letter,
+.paragraph-initial:first-of-type::first-letter {
+    font-size: 3.5em;
+    float: left;
+    line-height: 0.8;
+    padding-right: 0.1em;
+    padding-top: 0.1em;
+    font-weight: 400;
+}
+
+/* P3: Pensamiento (Itálica, Centrado)
+   Para pensamientos y sueños del personaje */
+p.p3,
+.paragraph-thought {
+    font-size: 16pt;
+    font-style: italic;
+    text-align: center;
+    max-width: 80%;
+    margin: 1.5em auto;
+    color: #555555;
+}
+
+/* P4: Bloque Itálica (Estrecho)
+   Para citas literales o énfasis fuerte */
+p.p4,
+.paragraph-italic-block {
+    font-size: 16pt;
+    font-style: italic;
+    text-align: justify;
+    max-width: 80%;
+    margin: 1.5em auto;
+}
+
+/* ==================== TÍTULOS ==================== */
+h1, h2, h3, h4, h5, h6 {
+    color: #1a1a1a;
+    font-weight: 400;
+}
+
+/* Título Principal del Libro */
+h1,
+.title-main {
+    font-size: 28pt;
+    font-weight: 400;
+    text-align: center;
+    margin-bottom: 1.5em;
+    letter-spacing: 2px;
+}
+
+/* Título de Capítulo */
+h2,
+.title-chapter {
+    font-size: 26pt;
+    font-weight: 400;
+    text-align: left;
+    margin-bottom: 1.5em;
+    margin-top: 2em;
+}
+
+/* Subtítulo o Sección */
+h3,
+.title-section {
+    font-size: 21pt;
+    font-weight: 400;
+    text-align: left;
+    margin-bottom: 1.5em;
+    margin-top: 1.5em;
+}
+
+/* ==================== CITAS ==================== */
+.cita,
+.blockquote,
+.quote {
+    font-size: 14pt;
+    font-style: italic;
+    text-align: right;
+    margin-top: 2em;
+    margin-bottom: 2em;
+    display: block;
+    padding-right: 2em;
+    color: #666666;
+}
+
+/* Cita con autor */
+.cita-autor::before {
+    content: "— ";
+}
+
+/* ==================== DIÁLOGOS ==================== */
+.dialogo,
+.line-dialog {
+    font-size: 16pt;
+    text-align: left;
+    text-indent: 0;
+    margin-left: 3em;
+    margin-bottom: 0.5em;
+}
+
+.dialogo-interno,
+.line-dialog-inner {
+    font-size: 16pt;
+    text-align: left;
+    text-indent: 0;
+    margin-left: 5em;
+    margin-bottom: 0.5em;
+}
+
+/* ==================== ESCENA ==================== */
+.escena,
+.scene-break {
+    text-align: center;
+    margin: 2em 0;
+    color: #999999;
+    letter-spacing: 0.5em;
+}
+
+/* ==================== NOTAS DEL AUTOR ==================== */
+.nota-autor,
+.author-note {
+    font-size: 12pt;
+    font-style: italic;
+    text-align: center;
+    color: #888888;
+    margin-top: 3em;
+    padding-top: 1em;
+    border-top: 1px solid #e0e0e0;
+}
+
+/* ==================== ÉNFASIS ==================== */
+.enfasis,
+.emphasis {
+    font-weight: bold;
+}
+
+.enfasis-fuerte,
+.strong-emphasis {
+    font-weight: bold;
+    font-style: italic;
+}
+
+/* ==================== SELECTIÓN ==================== */
+::selection {
+    background-color: #4a90a4;
+    color: white;
+}
+
+/* ==================== ENLACES ==================== */
+a {
+    color: #4a90a4;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* ==================== IMÁGENES ==================== */
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 1em auto;
+}
+
+.figure {
+    text-align: center;
+    margin: 2em 0;
+}
+
+.figure-caption {
+    font-size: 12pt;
+    color: #666666;
+    margin-top: 0.5em;
+    text-align: center;
+}
+
+/* ==================== LISTAS ==================== */
+ul, ol {
+    margin: 1em 0;
+    padding-left: 2em;
+}
+
+li {
+    margin-bottom: 0.5em;
+}
+
+/* ==================== NOTAS AL PIE ==================== */
+.nota-pie,
+.footnote {
+    font-size: 10pt;
+    vertical-align: super;
+    color: #888888;
+}
+
+.nota-pie-texto,
+.footnote-text {
+    font-size: 10pt;
+    color: #666666;
+    border-top: 1px solid #e0e0e0;
+    padding-top: 0.5em;
+    margin-top: 2em;
+}
+
+/* ==================== VERSÍCULO / POESÍA ==================== */
+.poesia,
+.verse {
+    font-family: "Georgia", serif;
+    font-size: 14pt;
+    text-align: left;
+    margin: 1.5em 2em;
+    white-space: pre-wrap;
+}
+
+.poesia-linea,
+.verse-line {
+    display: block;
+}
+
+/* ==================== ESPACIADO ==================== */
+.espacio-pequeno { margin-bottom: 0.5em; }
+.espacio-medio { margin-bottom: 1em; }
+.espacio-grande { margin-bottom: 2em; }
+.espacio-doble { margin-bottom: 4em; }
+
+/* ==================== ESTILOS ADICIONALES ==================== */
+
+/* Texto pequeño (para notas, créditos) */
+.texto-pequeno {
+    font-size: 12pt;
+}
+
+/* Texto grande (para títulos destacados) */
+.texto-grande {
+    font-size: 18pt;
+}
+
+/* Centrado */
+.centrado {
+    text-align: center;
+}
+
+/* Derecha */
+.derecha {
+    text-align: right;
+}
+
+/* Justificado */
+.justificado {
+    text-align: justify;
+}
+
+/* Letra capital (primera letra grande) */
+.letra-capital::first-letter {
+    font-size: 3em;
+    float: left;
+    line-height: 0.8;
+    padding-right: 0.1em;
+}
+
+/* ==================== UTILIDADES ==================== */
+.page-break {
+    page-break-after: always;
+}
+
+.page-break-before {
+    page-break-before: always;
+}
+
+/* ==================== IMPRESIÓN ==================== */
+@media print {
+    body {
+        background: white;
+        padding: 0;
+        margin: 0;
+    }
+
+    p {
+        orphans: 3;
+        widows: 3;
+    }
+
+    h1, h2, h3 {
+        page-break-after: avoid;
+    }
+
+    .page-break {
+        page-break-after: always;
+    }
+}
